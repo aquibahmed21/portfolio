@@ -1,5 +1,6 @@
 import React from 'react';
 import { Code2, Palette, Rocket } from 'lucide-react';
+import aboutImage from '../images/about-developer.webp';
 
 const About = () => {
   const skills = [
@@ -27,7 +28,7 @@ const About = () => {
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <div>
             <img
-              src="https://images.unsplash.com/photo-1544256718-3bcf237f3974?auto=format&fit=crop&q=80&w=640"
+              src={aboutImage}
               alt="Developer working"
               width={640}
               height={427}

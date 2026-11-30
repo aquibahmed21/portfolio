@@ -1,32 +1,37 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Menu, X, Github, Linkedin, Mail } from 'lucide-react';
 import kitecite from '../images/kitecite.svg';
 
 const Header = () =>
 {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  // Scroll progress is written straight to the DOM so scrolling never re-renders the header.
+  const progressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() =>
   {
-    let ticking = false;
+    let frame = 0;
+    const update = () =>
+    {
+      frame = 0;
+      const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = totalScroll > 0 ? (window.scrollY / totalScroll) * 100 : 0;
+      if (progressRef.current) progressRef.current.style.width = `${progress}%`;
+    };
     const handleScroll = () =>
     {
-      if (!ticking)
-      {
-        window.requestAnimationFrame(() =>
-        {
-          const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
-          const currentProgress = (window.scrollY / totalScroll) * 100;
-          setScrollProgress(currentProgress);
-          ticking = false;
-        });
-        ticking = true;
-      }
+      if (!frame) frame = window.requestAnimationFrame(update);
     };
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    update();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
+    return () =>
+    {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   const navItems = [
@@ -38,11 +43,12 @@ const Header = () =>
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-sm">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white/95">
       <div className="h-1 bg-gray-100">
         <div
-          className="h-full bg-blue-500 transition-all duration-300"
-          style={ { width: `${scrollProgress}%` } }
+          ref={progressRef}
+          className="h-full bg-blue-500"
+          style={ { width: '0%' } }
         />
       </div>
       <nav className="container mx-auto px-4 py-4">

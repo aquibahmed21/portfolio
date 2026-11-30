@@ -3,114 +3,134 @@ import { ArrowRight, Github, Download } from "lucide-react";
 import TypingAnimation from "./TypingAnimation";
 import Resume from "./../assets/Aquib_Ahmed_Senior_Software_Engineer.pdf";
 
+const MAX_DPR = 1.5;          // dots don't need retina-sharp rendering; caps fill cost
+const FRAME_INTERVAL = 1000 / 30; // ambient motion looks identical at 30fps, half the work
+const MAX_PARTICLES = 60;
+const AREA_PER_PARTICLE = 14000;
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  opacity: number;
+}
+
 const Hero: React.FC = () => {
-  const canvasRef = useRef<HTMLCanvasElement>(null) as React.MutableRefObject<HTMLCanvasElement>;
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const ctx = canvas.getContext("2d", { alpha: true }) as CanvasRenderingContext2D;
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    let width = 0;
+    let height = 0;
     let particles: Particle[] = [];
-    let animationId: number;
-    let isVisible = true;
+    let rafId = 0;
+    let lastFrame = 0;
+    let inView = true;
+    let resizeTimeout: ReturnType<typeof setTimeout> | undefined;
 
-    const getParticleCount = () =>
-      Math.min(100, Math.round((window.innerWidth * window.innerHeight) / 12000));
+    const makeParticle = (): Particle => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 1.5,
+      vy: (Math.random() - 0.5) * 1.5,
+      radius: Math.random() * 2 + 1,
+      opacity: Math.random() * 0.5 + 0.5,
+    });
 
-    const resizeCanvas = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      initParticles(); // Re-initialize particles on resize
+    const resize = () => {
+      // Size to the hero section, not the whole window, and use a capped DPR.
+      const rect = canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const target = Math.min(MAX_PARTICLES, Math.round((width * height) / AREA_PER_PARTICLE));
+      particles = particles.slice(0, target);
+      while (particles.length < target) particles.push(makeParticle());
+      for (const p of particles) {
+        p.x = Math.min(Math.max(p.x, 0), width);
+        p.y = Math.min(Math.max(p.y, 0), height);
+      }
+      draw();
     };
 
-    let resizeTimeout: ReturnType<typeof setTimeout>;
-    const handleResize = () => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(resizeCanvas, 150);
-    };
-
-    class Particle {
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      radius: number;
-      opacity: number;
-
-      constructor() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.vx = (Math.random() - 0.5) * 1.5;
-        this.vy = (Math.random() - 0.5) * 1.5;
-        this.radius = Math.random() * 2 + 1;
-        this.opacity = Math.random() * 0.5 + 0.5;
-      }
-
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-
-        if (this.x < 0 || this.x > canvas.width) this.vx = -this.vx;
-        if (this.y < 0 || this.y > canvas.height) this.vy = -this.vy;
-      }
-
-      draw() {
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+      for (const p of particles) {
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(59, 130, 246, ${this.opacity})`;
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(59, 130, 246, ${p.opacity})`;
         ctx.fill();
       }
-    }
-
-    const initParticles = () => {
-      particles = [];
-      const particleCount = getParticleCount();
-      for (let i = 0; i < particleCount; i++) {
-        particles.push(new Particle());
-      }
     };
 
-    const animateParticles = () => {
-      if (isVisible) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach((particle) => {
-          particle.update();
-          particle.draw();
-        });
+    const frame = (time: number) => {
+      // Stop the loop entirely when the hero is off-screen or the tab is hidden.
+      if (!inView || document.hidden) {
+        rafId = 0;
+        return;
       }
-      animationId = requestAnimationFrame(animateParticles);
+      if (time - lastFrame >= FRAME_INTERVAL) {
+        lastFrame = time;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > width) p.vx = -p.vx;
+          if (p.y < 0 || p.y > height) p.vy = -p.vy;
+        }
+        draw();
+      }
+      rafId = requestAnimationFrame(frame);
     };
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-      },
-      { threshold: 0 }
-    );
+    const start = () => {
+      if (rafId || !inView || document.hidden) return;
+      lastFrame = 0;
+      rafId = requestAnimationFrame(frame);
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView) start();
+    });
     observer.observe(canvas);
 
-    window.addEventListener("resize", handleResize);
-    resizeCanvas();
-    animateParticles();
+    const onVisibilityChange = () => start();
+    const onResize = () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(resize, 150);
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("resize", onResize);
+
+    resize();
+    start();
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("resize", onResize);
       clearTimeout(resizeTimeout);
-      cancelAnimationFrame(animationId);
+      cancelAnimationFrame(rafId);
+      rafId = 0;
       observer.disconnect();
     };
   }, []);
 
   return (
     <section id="home" className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-blue-50 relative overflow-hidden">
-      <canvas ref={canvasRef} id="particle-canvas" className="absolute"/>
+      <canvas ref={canvasRef} id="particle-canvas" className="absolute" aria-hidden="true" />
       <div className="container mx-auto px-4 py-20 relative">
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="text-5xl md:text-7xl font-bold text-gray-900 mb-6">
