@@ -3,6 +3,7 @@ import Header from './components/Header';
 import Hero from './components/Hero';
 import About from './components/About';
 
+const Experience = lazy(() => import('./components/Experience'));
 const Projects = lazy(() => import('./components/Projects'));
 const Skills = lazy(() => import('./components/Skills'));
 const Contact = lazy(() => import('./components/Contact'));
@@ -14,6 +15,7 @@ function App() {
       <Hero />
       <About />
       <Suspense fallback={null}>
+        <Experience />
         <Projects />
         <Skills />
         <Contact />

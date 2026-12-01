@@ -8,7 +8,7 @@ const PAUSE_AFTER_DELETING = 400;
 type Phase = 'typing' | 'deleting';
 
 const TypingAnimation: React.FC = () => {
-  const roles = useMemo(() => ['Frontend Developer', 'React Expert', 'UI/UX Enthusiast'], []);
+  const roles = useMemo(() => ['Frontend Team Lead', 'React & TypeScript Developer', 'Local LLM Tinkerer'], []);
   const [roleIndex, setRoleIndex] = useState(0);
   const [text, setText] = useState('');
   const [phase, setPhase] = useState<Phase>('typing');

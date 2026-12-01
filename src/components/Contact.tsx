@@ -19,13 +19,13 @@ const Contact = () => {
     {
       icon: <MapPin className="w-6 h-6" />,
       title: 'Location',
-      content: 'Bengaluru, KA, In',
+      content: 'Bengaluru, Karnataka, India',
       href: 'https://www.google.com/maps/@13.0154536,77.6099238,13z?entry=ttu&g_ep=EgoyMDI1MDExNS4wIKXMDSoASAFQAw%3D%3D',
     },
   ];
 
   return (
-    <section id="contact" className="py-20 bg-gray-50">
+    <section id="contact" className="py-20 bg-white">
       <div className="container mx-auto px-4">
         <h2 className="text-4xl font-bold text-center mb-16">Get in Touch</h2>
         <div className="grid md:grid-cols-2 gap-12">

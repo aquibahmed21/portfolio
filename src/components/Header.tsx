@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Menu, X, Github, Linkedin, Mail } from 'lucide-react';
-import kitecite from '../images/kitecite.svg';
+import logo from '../images/logo.svg';
 
 const Header = () =>
 {
@@ -37,6 +37,7 @@ const Header = () =>
   const navItems = [
     { label: 'Home', href: '#home' },
     { label: 'About', href: '#about' },
+    { label: 'Experience', href: '#experience' },
     { label: 'Projects', href: '#projects' },
     { label: 'Skills', href: '#skills' },
     { label: 'Contact', href: '#contact' },
@@ -55,11 +56,13 @@ const Header = () =>
         <div className="flex items-center justify-between">
           <a href="#home" className="text-2xl font-bold text-gray-800 flex items-center">
             <img
-              src={ kitecite }
-              alt={ "Kitecite" }
-              className="w-8 h-8 mr-2 inline"
+              src={ logo }
+              alt=""
+              width={ 32 }
+              height={ 32 }
+              className="w-8 h-8 mr-2 inline rounded-md"
             />
-            <span className="inline">Kitecite</span>
+            <span className="inline">Aquib Ahmed</span>
           </a>
 
           {/* Desktop Navigation */ }

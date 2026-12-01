@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { ArrowRight, Github, Download } from "lucide-react";
 import TypingAnimation from "./TypingAnimation";
-import Resume from "./../assets/Aquib_Ahmed_Senior_Software_Engineer.pdf";
+import Resume from "./../assets/Aquib_Ahmed_Resume.pdf";
 
 const MAX_DPR = 1.5;          // dots don't need retina-sharp rendering; caps fill cost
 const FRAME_INTERVAL = 1000 / 30; // ambient motion looks identical at 30fps, half the work
@@ -140,9 +140,9 @@ const Hero: React.FC = () => {
             <TypingAnimation />
           </h2>
           <p className="text-xl text-gray-600 mb-12 leading-relaxed">
-            I craft beautiful, responsive, and user-friendly websites
+            I lead frontend development at Aahlaad, where I build Saarathy, a self-hosted office suite.
             <br className="md:block" />
-            using modern technologies and best practices.
+            In my free time I build WebRTC apps, offline-first web apps and a phone that works as a server.
           </p>
           <div className="flex flex-col md:flex-row items-center justify-center gap-4">
             <a

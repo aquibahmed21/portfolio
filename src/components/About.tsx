@@ -1,5 +1,5 @@
 import React from 'react';
-import { Code2, Palette, Rocket } from 'lucide-react';
+import { Code2, Palette, Rocket, Users } from 'lucide-react';
 import aboutImage from '../images/about-developer.webp';
 
 const About = () => {
@@ -18,6 +18,11 @@ const About = () => {
       icon: <Rocket className="w-8 h-8" />,
       title: 'Performance',
       description: 'Optimizing applications for speed and efficiency.',
+    },
+    {
+      icon: <Users className="w-8 h-8" />,
+      title: 'Leading the Team',
+      description: 'Code reviews, mentoring juniors, and turning requirements into working features.',
     },
   ];
 
@@ -39,8 +44,9 @@ const About = () => {
           </div>
           <div>
             <p className="text-xl text-gray-600 mb-8">
-              I'm a passionate web developer with 6+ years of experience in creating modern web applications.
-              I specialize in React, TypeScript, and modern frontend technologies.
+              I'm a frontend team lead with 8+ years of experience. I joined Aahlaad in 2018, was promoted to
+              senior engineer after three years, and now lead the frontend team. I work mostly in React,
+              TypeScript and JavaScript, and I build side projects in my own time.
             </p>
             <div className="grid gap-6">
               {skills.map((skill) => (
