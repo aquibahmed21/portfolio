@@ -1,4 +1,4 @@
-import { Github, ExternalLink } from 'lucide-react';
+import { Github, ArrowUpRight, Images } from 'lucide-react';
 
 interface ProjectCardProps {
   title: string;
@@ -7,84 +7,56 @@ interface ProjectCardProps {
   tags: string[];
   githubUrl?: string;
   liveUrl?: string;
+  className?: string;
+  galleryCount?: number;
+  onOpenGallery?: () => void;
 }
 
-const iconLink =
-  'p-2 bg-white rounded-full hover:bg-blue-500 hover:text-white transition-colors';
+const link = 'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition-colors';
 
-const ProjectCard = ({ title, description, image, tags, githubUrl, liveUrl }: ProjectCardProps) => {
-  const hasLinks = Boolean(githubUrl || liveUrl);
-
-  return (
-    <div className="bg-white rounded-lg shadow-lg border border-gray-100 overflow-hidden group flex flex-col">
-      <div className="relative overflow-hidden">
-        <img
-          src={image}
-          alt={`${title} screenshot`}
-          width={500}
-          height={192}
-          loading="lazy"
-          decoding="async"
-          className="w-full h-48 object-cover object-top transform group-hover:scale-110 transition-transform duration-300"
-        />
-        {hasLinks && (
-          <div className="absolute inset-0 bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
-            {githubUrl && (
-              <a
-                href={githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${title} source code`}
-                className={iconLink}
-              >
-                <Github size={20} />
-              </a>
-            )}
-            {liveUrl && (
-              <a
-                href={liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open ${title}`}
-                className={iconLink}
-              >
-                <ExternalLink size={20} />
-              </a>
-            )}
-          </div>
-        )}
+const ProjectCard = ({ title, description, image, tags, githubUrl, liveUrl, className = '', galleryCount = 0, onOpenGallery }: ProjectCardProps) => (
+  <article className={`card card-hover group flex flex-col overflow-hidden [transform-style:flat] ${className}`}>
+    <button
+      type="button"
+      onClick={onOpenGallery}
+      aria-label={`View ${title} gallery`}
+      className="relative block w-full cursor-zoom-in overflow-hidden border-b border-white/[0.06] text-left"
+    >
+      <img
+        src={image}
+        alt={`${title} screenshot`}
+        width={500}
+        height={192}
+        loading="lazy"
+        decoding="async"
+        className="h-44 w-full object-cover object-top transition duration-500 group-hover:scale-[1.03] sm:h-48"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07080d]/70 to-transparent" />
+      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 text-xs text-white backdrop-blur-sm transition group-hover:bg-blue-500">
+        <Images size={13} /> {galleryCount > 1 ? `${galleryCount} screenshots` : 'View'}
+      </span>
+    </button>
+    <div className="flex flex-1 flex-col p-5 sm:p-6">
+      <h3 className="text-lg font-semibold text-white">{title}</h3>
+      <p className="mt-2 text-sm leading-relaxed">{description}</p>
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        {tags.map((t) => <span key={t} className="chip">{t}</span>)}
       </div>
-      <div className="p-6 flex flex-col flex-1">
-        <h3 className="text-xl font-semibold mb-2">{title}</h3>
-        <p className="text-gray-600 mb-4">{description}</p>
-        <div className="flex flex-wrap gap-2 mt-auto">
-          {tags.map((tag) => (
-            <span
-              key={tag}
-              className="px-3 py-1 bg-gray-100 text-sm text-gray-600 rounded-full"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-        {/* The hover overlay can't be used on touch screens, so show plain links there too. */}
-        {hasLinks && (
-          <div className="flex gap-4 mt-4 text-sm md:hidden">
-            {githubUrl && (
-              <a href={githubUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500">
-                Source
-              </a>
-            )}
-            {liveUrl && (
-              <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500">
-                Open
-              </a>
-            )}
-          </div>
+      <div className="mt-auto flex gap-2 pt-5">
+        {liveUrl && (
+          <a href={liveUrl} target="_blank" rel="noopener noreferrer" className={`${link} bg-white text-slate-900 hover:bg-blue-100`}>
+            Open <ArrowUpRight size={14} />
+          </a>
         )}
+        {githubUrl && (
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" className={`${link} border border-white/15 text-white hover:bg-white/10`}>
+            <Github size={14} /> Source
+          </a>
+        )}
+        {!liveUrl && !githubUrl && <span className="py-1.5 text-sm text-slate-500">Not published yet</span>}
       </div>
     </div>
-  );
-};
+  </article>
+);
 
 export default ProjectCard;

@@ -1,59 +1,49 @@
-import React from 'react';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import ContactForm from './ContactForm';
+import Reveal from './Reveal';
 
-const Contact = () => {
-  const contactInfo = [
-    {
-      icon: <Mail className="w-6 h-6" />,
-      title: 'Email',
-      content: 'aquibahmed21@gmail.com',
-      href: 'mailto:aquibahmed21@gmail.com',
-    },
-    {
-      icon: <Phone className="w-6 h-6" />,
-      title: 'Phone',
-      content: '+91 (805) 069-1979',
-      href: 'tel:+918050691979',
-    },
-    {
-      icon: <MapPin className="w-6 h-6" />,
-      title: 'Location',
-      content: 'Bengaluru, Karnataka, India',
-      href: 'https://www.google.com/maps/@13.0154536,77.6099238,13z?entry=ttu&g_ep=EgoyMDI1MDExNS4wIKXMDSoASAFQAw%3D%3D',
-    },
-  ];
+const contactInfo = [
+  { icon: Mail, title: 'Email', content: 'aquibahmed21@gmail.com', href: 'mailto:aquibahmed21@gmail.com' },
+  { icon: Phone, title: 'Phone', content: '+91 (805) 069-1979', href: 'tel:+918050691979' },
+  {
+    icon: MapPin,
+    title: 'Location',
+    content: 'Bengaluru, Karnataka, India',
+    href: 'https://www.google.com/maps/@13.0154536,77.6099238,13z?entry=ttu&g_ep=EgoyMDI1MDExNS4wIKXMDSoASAFQAw%3D%3D',
+  },
+];
 
-  return (
-    <section id="contact" className="py-20 bg-white">
-      <div className="container mx-auto px-4">
-        <h2 className="text-4xl font-bold text-center mb-16">Get in Touch</h2>
-        <div className="grid md:grid-cols-2 gap-12">
-          <div>
-            <h3 className="text-2xl font-semibold mb-6">Contact Information</h3>
-            <div className="space-y-6">
-              {contactInfo.map((info) => (
-                <a
-                  key={info.title}
-                  href={ info.href }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-4 text-gray-600 hover:text-blue-500 transition-colors"
-                >
-                  <div className="text-blue-500">{info.icon}</div>
-                  <div>
-                    <h4 className="font-medium">{info.title}</h4>
-                    <p>{info.content}</p>
+const Contact = () => (
+  <section id="contact" className="section">
+    <div className="container-x">
+      <Reveal className="card overflow-hidden">
+        <div className="grid lg:grid-cols-5">
+          <div
+            className="p-6 sm:p-10 lg:col-span-2"
+            style={{ backgroundImage: 'radial-gradient(420px 320px at 0% 0%, rgba(59,130,246,0.18), transparent 70%)' }}
+          >
+            <p className="eyebrow">Contact</p>
+            <h2 className="h2">Let's talk.</h2>
+            <p className="mt-3 leading-relaxed">Have a project, a question, or just want to say hi? I read every message.</p>
+            <div className="mt-8 space-y-3">
+              {contactInfo.map(({ icon: Icon, title, content, href }) => (
+                <a key={title} href={href} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 rounded-xl p-2 -mx-2 transition-colors hover:bg-white/[0.05]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400"><Icon size={18} /></div>
+                  <div className="min-w-0">
+                    <div className="text-xs uppercase tracking-wider text-slate-500">{title}</div>
+                    <div className="truncate text-slate-200 group-hover:text-white">{content}</div>
                   </div>
                 </a>
               ))}
             </div>
           </div>
-          <ContactForm />
+          <div className="border-t border-white/[0.08] p-6 sm:p-10 lg:col-span-3 lg:border-l lg:border-t-0">
+            <ContactForm />
+          </div>
         </div>
-      </div>
-    </section>
-  );
-}
+      </Reveal>
+    </div>
+  </section>
+);
 
 export default Contact;

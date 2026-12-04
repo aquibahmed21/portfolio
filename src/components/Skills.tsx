@@ -1,4 +1,6 @@
 import SkillCategory from './SkillCategory';
+import Reveal from './Reveal';
+import Tilt from './Tilt';
 
 const Skills = () => {
   const skillCategories = [
@@ -57,16 +59,21 @@ const Skills = () => {
   };
 
   return (
-    <section id="skills" className="py-20 bg-gray-50">
-      <div className="container mx-auto px-4">
-        <h2 className="text-4xl font-bold text-center mb-16">Skills</h2>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-12">
-          {skillCategories.map((category) => (
-            <SkillCategory key={category.id} {...category} />
+    <section id="skills" className="section">
+      <div className="container-x">
+        <Reveal>
+          <p className="eyebrow">Skills</p>
+          <h2 className="h2">What I work with.</h2>
+        </Reveal>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {skillCategories.map((category, i) => (
+            <Reveal key={category.id} delay={i * 80}>
+              <Tilt max={4} className="h-full"><SkillCategory {...category} className="h-full" /></Tilt>
+            </Reveal>
           ))}
-        </div>
-        <div className="mt-12">
-          <SkillCategory {...aiSkills} wide />
+          <Reveal className="md:col-span-3">
+            <SkillCategory {...aiSkills} wide />
+          </Reveal>
         </div>
       </div>
     </section>
